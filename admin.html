@@ -7,7 +7,7 @@ main{max-width:1100px;margin:auto;padding:24px 16px 48px}h1{margin:0;font-size:3
 header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 input,button{font:inherit;min-height:46px;border-radius:10px;border:1px solid #d9ae5a}input{width:100%;background:#071026;color:#fff;padding:0 12px}input::placeholder{color:#a9b4cd}
 button{padding:0 16px;background:transparent;color:#f3e3b8;cursor:pointer}button.main{background:#f0cf83;color:#1a1405}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#login{max-width:400px;margin:12vh auto 0;display:grid;gap:10px;padding:0 16px}.w{color:#ffc9b8;margin:0;min-height:1.6em}
+#login{max-width:400px;margin:12vh auto 0;display:grid;gap:10px;padding:0 16px}.w{color:#f3e3b8;margin:0;min-height:1.6em}
 #stats{display:flex;flex-wrap:wrap;gap:8px 32px;margin:18px 0;padding:0;list-style:none}#stats b{font-size:30px;font-weight:400;color:#fff;margin-inline-end:8px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}.bar input{flex:1 1 220px}.bar [aria-pressed=true]{background:#d9ae5a;color:#1a1405}
 #rows{list-style:none;margin:0;padding:0}#rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:14px 0;border-top:1px solid #d9ae5a50}
@@ -27,9 +27,9 @@ button{padding:0 16px;background:transparent;color:#f3e3b8;cursor:pointer}button
 @media(max-width:600px){#show .marks h2{display:none}}
 </style></head><body>
 <form id="login"><div class="logo" role="img" aria-label="Q Group"></div><h1>أدمن كارت 2027</h1><label for="code">كود الموظف</label><input id="code" autocomplete="username" dir="ltr" required><label for="pin">الرقم السري</label><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" dir="ltr" required><button class="main" id="go">دخول</button><p class="w" id="msg" role="alert"></p></form>
-<main id="app" hidden><header><div class="logo" role="img" aria-label="Q Group"></div><h1>رسائل كارت 2027</h1><div class="bar" style="margin:0"><button class="main" id="play">اعرض الحائط على الشاشة</button><button id="out">خروج</button></div></header>
+<main id="app" hidden><header><div class="logo" role="img" aria-label="Q Group"></div><h1>تهاني كارت 2027</h1><div class="bar" style="margin:0"><button class="main" id="play">اعرض الحائط على الشاشة</button><button id="out">خروج</button></div></header>
 <ul id="stats"></ul><p class="w" id="note" role="status"></p>
-<div class="bar" id="tabs"><button data-f="wait"></button><button data-f="on"></button><button data-f="all"></button></div>
+<div class="bar" id="tabs"><button data-f="wait"></button><button data-f="on"></button></div>
 <div class="bar"><input id="q" type="search" aria-label="بحث" placeholder="ابحث بالاسم أو نص الرسالة"><button id="all" hidden>وافق على كل اللي ظاهر</button></div>
 <ul id="rows"></ul></main>
 <dialog id="show" aria-label="حائط التهاني"><div class="marks"><i class="g"></i><h2>تهاني 2027</h2><i class="d"></i></div><div id="slide"><p dir="auto"></p><div></div></div><button id="stop">إغلاق</button></dialog>
@@ -83,17 +83,17 @@ $('login').onsubmit=async e=>{e.preventDefault();$('msg').textContent='';const w
   setToken(r.token);load()}catch(x){console.warn(x);$('msg').textContent='مفيش اتصال، أو ملف 4-upgrade.sql لسه ما اتشغّلش.'}finally{$('go').disabled=false}};
 async function load(){clearTimeout(timer);const mine=token;if(!mine)return;
  try{const r=await rpc('admin_list',{p_token:mine});if(mine!==token)return;if(r.error)return leave(r.error==='admin'?'الحساب ده مش أدمن.':'ادخل من جديد.');
-  data=r;$('login').hidden=true;$('app').hidden=false;$('note').textContent=r.older?`${r.older} رسالة قديمة اتبعتت قبل التنويه، فمش بتظهر هنا.`:'';if(!busy)draw()}
+  data=r;$('login').hidden=true;$('app').hidden=false;$('note').textContent=r.older?`${r.older} رسالة خاصة بين الموظفين، ومش بتظهر هنا.`:'';if(!busy)draw()}
  catch(x){console.warn(x);$(data?'note':'msg').textContent=NET}
  timer=setTimeout(load,CFG.poll||20000)}
-const kinds={wait:m=>m.wall&&!m.approved,on:m=>m.wall&&m.approved,all:()=>true};
+const kinds={wait:m=>m.wall&&!m.approved,on:m=>m.wall&&m.approved,all:m=>m.wall};
 const seen=()=>{const q=$('q').value.trim().toLowerCase();return data.items.filter(kinds[filter]).filter(m=>!q||(m.from+' '+m.to+' '+m.text).toLowerCase().includes(q))};
 function draw(){
  $('stats').replaceChildren(...[[data.total,'رسالة'],[data.senders,'موظف بعت'],[`${data.active} / ${data.staff}`,'فعّلوا الرقم السري']].map(([n,t])=>{const li=el('li'),b=el('b',n);li.append(b,t);return li}));
  for(const b of $('tabs').children){const f=b.dataset.f;b.textContent={wait:'منتظرة الموافقة',on:'على الحائط',all:'كل الرسائل'}[f]+` (${data.items.filter(kinds[f]).length})`;b.setAttribute('aria-pressed',String(f===filter))}
  const list=seen(),cut=list.slice(0,300);$('all').hidden=filter!=='wait'||!cut.length;$('play').disabled=!data.items.some(kinds.on);
  $('rows').replaceChildren(...cut.map(m=>{const li=el('li'),p=el('p',m.text),s=el('small'),a=el('div',null,'acts');p.dir='auto';
-  s.append('من ',el('span',m.from),' إلى ',el('span',m.to),' · '+new Date(m.t).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+(m.wall?'':' · رسالة خاصة'));
+  s.append('من ',el('span',m.from),' إلى ',el('span',m.to),' · '+new Date(m.t).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'');
   if(m.wall){const b=el('button',m.approved?'شيلها من الحائط':'وافق',m.approved?'':'main');b.onclick=()=>act('admin_approve',{p_ids:[m.id],p_ok:!m.approved});a.append(b)}
   const d=el('button','حذف','del');d.onclick=()=>{if(d.textContent==='حذف'){d.textContent='تأكيد الحذف';busy=true;setTimeout(()=>{busy=false;d.textContent='حذف'},5000);return}act('admin_delete',{p_msg:m.id})};a.append(d);li.append(p,s,a);return li}));
  if(!cut.length)$('rows').append(el('li','مفيش رسائل هنا.'));else if(list.length>300)$('rows').append(el('li','ظاهر أول 300 رسالة. استخدم البحث للباقي.'))}
