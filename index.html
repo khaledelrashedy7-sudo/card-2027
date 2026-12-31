@@ -198,6 +198,39 @@ button{transition:transform .2s,filter .2s,box-shadow .2s}button:hover:not(:disa
 #letter .row button:not(.main){background:#00000038;border-color:#ffe08a;color:#fff}
 #list li{border:1px solid #ffd25780;background:linear-gradient(120deg,var(--a),var(--b))}#list strong{color:#ffeb9c}#list time,#list .del{color:#fff}
 @media (prefers-reduced-motion:reduce){.bit{animation:none;top:auto;bottom:8px;opacity:.35}}
+/* notifications as tinted water glass */
+#toasts{gap:12px;align-items:start;align-content:start}
+.toast,#toasts .toast:nth-child(n+3){display:grid}
+.toast{grid-template-columns:56px minmax(0,1fr);gap:0 14px;padding:14px 15px 16px;min-height:104px;border:1px solid #ffffff94;border-radius:26px 20px 28px 18px;
+ background:radial-gradient(90% 46% at 40% -14%,#ffffff8c,transparent 70%),radial-gradient(70% 60% at 8% 112%,#ffffff40,transparent 70%),linear-gradient(135deg,color-mix(in srgb,var(--a) 58%,transparent),color-mix(in srgb,var(--b) 66%,transparent));
+ -webkit-backdrop-filter:blur(13px) saturate(1.8) brightness(1.05);backdrop-filter:blur(13px) saturate(1.8) brightness(1.05);
+ box-shadow:inset 0 1.5px 1px #ffffffd9,inset 0 -1px 1px #ffffff5c,inset 0 -18px 30px #ffffff21,inset 0 0 20px #ffffff2b,0 18px 40px #00061a99,0 0 34px color-mix(in srgb,var(--a) 50%,transparent)}
+.toast .seal{width:56px;height:56px}.toast .seal u{width:24px;height:29px}
+.toast strong{font-size:18px;color:#fff0ad;text-shadow:0 1px 5px #000a}.toast small,.toast span{color:#fff;text-shadow:0 1px 5px #0009}.toast span{font-size:16px}
+.toast.out{animation:bubble 1.15s cubic-bezier(.5,0,.75,.4) forwards;pointer-events:none}
+@keyframes bubble{18%{transform:scale(1.05,.96)}to{opacity:0;transform:translate(var(--dx,0),-46vh) rotate(5deg) scale(.55)}}
+.bub{background:radial-gradient(circle at 32% 28%,#fffc 0 9%,#ffffff2e 34%,#ffffff0d 62%,#ffffff70)!important;border-radius:50%!important;top:auto;bottom:-28px;opacity:.75;animation-name:swim!important}
+@keyframes swim{to{transform:translate(var(--x),-190px)}}
+#letter{-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);border:1.5px solid #ffffffa6;background:radial-gradient(circle at 50% -10%,#ffffff80,transparent 50%),linear-gradient(160deg,color-mix(in srgb,var(--a) 74%,transparent),color-mix(in srgb,var(--b) 82%,transparent));box-shadow:inset 0 2px 1px #fffc,inset 0 0 40px #ffffff2e,0 30px 90px #000c,0 0 110px color-mix(in srgb,var(--a) 60%,transparent)}
+#letter::backdrop{background:#040a1b8c}#letter .bub{animation-name:swim2!important;--k:1}@keyframes swim2{to{transform:translate(var(--x),-620px)}}
+@media (min-width:1080px) and (min-height:501px){#toasts{left:24px;width:min(340px,43vw - 40px)}}
+@media (min-width:1280px) and (min-height:501px){#toasts{width:calc(43vw - 44px);max-width:740px;grid-template-columns:1fr 1fr}#toasts .toast:nth-child(even){margin-top:22px}}
+@media (max-width:600px){#toasts{gap:8px}.toast{min-height:80px;padding:10px 12px 12px;grid-template-columns:42px minmax(0,1fr);-webkit-backdrop-filter:blur(9px) saturate(1.6);backdrop-filter:blur(9px) saturate(1.6)}.toast .seal{width:42px;height:42px}.toast .seal u{width:19px;height:23px}.toast small{font-size:13px}.toast strong{font-size:16px}.toast span{-webkit-line-clamp:1;font-size:15px;margin-top:0}}
+@media (prefers-reduced-motion:reduce){.bub{animation:none!important}}
+/* message icon in place of the seal */
+.toast::after{content:none}
+.toast .seal,#letter .seal{border-radius:18px;background:radial-gradient(circle at 30% 12%,#fff,#ffffff80 34%,#ffffff2e 70%);box-shadow:inset 0 1.5px 1px #fff,inset 0 -8px 14px #ffffff40,0 8px 18px #0005;border:1px solid #ffffffb3}
+.seal::after{content:none}
+.toast .seal .env{width:40px;height:40px;stroke:none;overflow:visible}#letter .seal .env{width:62px;height:62px;overflow:visible}
+.env .back{fill:#d08a17}.env .side{fill:#ffc94d}.env .front{fill:#ffdf85}.env .paper rect{fill:#fff}.env .heart{fill:#ff3d6e;transform-box:fill-box;transform-origin:center;animation:beat 1.3s ease-in-out 1.8s infinite}
+.env .paper{animation:paper .9s cubic-bezier(.2,1.4,.4,1) 1.05s both}
+@keyframes paper{from{transform:translateY(5px)}to{transform:translateY(-5px)}}
+@keyframes beat{0%,60%,100%{transform:scale(1)}30%{transform:scale(1.28)}}
+.dot{position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;background:#ff2e55;border:2.5px solid #fff;box-shadow:0 2px 8px #0006;animation:stamp .5s cubic-bezier(.2,1.6,.4,1) 1.5s both}
+.dot::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid #ff6d89;animation:ping 1.8s ease-out 2s infinite}
+@keyframes ping{from{opacity:.9}to{opacity:0;transform:scale(2.4)}}
+@media(max-width:600px){.toast .seal{border-radius:14px}.toast .seal .env{width:32px;height:32px}.dot{width:13px;height:13px;border-width:2px}}
+@media (prefers-reduced-motion:reduce){.env *,.dot,.dot::after{animation:none!important}.env .paper{transform:translateY(-5px)}.dot::after{display:none}}
 </style>
 </head>
 <body>
@@ -216,6 +249,7 @@ button{transition:transform .2s,filter .2s,box-shadow .2s}button:hover:not(:disa
 <div class="actions" id="actions" hidden>
  <button class="main" id="save">حمّل الكارت</button>
  <button id="share" hidden>شارك الكارت</button>
+ <button id="rename" type="button">عدّل الاسم</button>
  <button id="write2" type="button" hidden>ابعت رسالة</button>
  <button id="inboxBtn" type="button" hidden>رسائلي<b id="count">0</b></button>
  <button id="wallBtn" type="button" hidden>حائط التهاني</button>
@@ -276,8 +310,19 @@ button{transition:transform .2s,filter .2s,box-shadow .2s}button:hover:not(:disa
  <ul id="wall"></ul>
  <div class="row"><button type="button" id="wallClose">إغلاق</button></div>
 </dialog>
+<dialog id="nameBox" aria-labelledby="nameTitle">
+ <h2 id="nameTitle">عدّل اسمك على الكارت</h2>
+ <form id="nameForm" novalidate>
+  <label for="newName">الاسم زي ما تحب يظهر</label>
+  <input id="newName" maxlength="40" autocomplete="off" spellcheck="false" dir="auto">
+  <p class="hint">التعديل للتحميل والمشاركة دلوقتي بس، ومش بيتحفظ. لما تفتح الكارت تاني هيرجع الاسم الأصلي.</p>
+  <p class="warn" id="nameMsg" role="alert"></p>
+  <div class="row"><button class="main">غيّر الاسم</button><button type="button" id="nameReset">الاسم الأصلي</button></div>
+  <button type="button" class="quiet" id="nameClose">إغلاق</button>
+ </form>
+</dialog>
 <dialog id="letter" aria-labelledby="letterFrom">
- <i class="seal" aria-hidden="true"><u></u></i>
+ <i class="seal" aria-hidden="true"><svg class="env" viewBox="0 0 48 48"><path class="back" d="M6 19 24 7l18 12v20a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z"/><g class="paper"><rect x="11" y="11" width="26" height="25" rx="2.5"/><path class="heart" d="M24 27.5c-6-4-7.600-6.400-7.600-8.900a3.900 3.900 0 0 1 7.600-1.300 3.900 3.900 0 0 1 7.600 1.300c0 2.500-1.600 4.900-7.600 8.900z"/></g><path class="side" d="M6 19.500 21 31 6 41.200zM42 19.500 27 31l15 10.200z"/><path class="front" d="M6.800 41 22 29.600a3.400 3.400 0 0 1 4 0L41.200 41a3 3 0 0 1-2.200 1H9a3 3 0 0 1-2.200-1z"/></svg></i>
  <small>رسالة تهنئة من</small><h2 id="letterFrom"></h2>
  <p id="letterText" dir="auto"></p><p id="letterTo"></p>
  <div class="row"><button type="button" class="main" id="letterClose">شكرًا</button><button type="button" id="letterAll">كل رسائلي</button></div>
@@ -440,17 +485,30 @@ function getFile(){
   return new File([blob],fileName(me.name),{type:'image/jpeg'})})())}
 function showPicture(me){
  return me.shown||(me.shown=(async()=>{
-  const url=URL.createObjectURL(await getFile()),img=new Image();img.alt=`كارت تهنئة 2027 باسم ${me.name}`;img.src=url;await img.decode();
-  if(current===me){me.url=url;$('card').append(img)}else URL.revokeObjectURL(url)})())}
+  const v=me.v,url=URL.createObjectURL(await getFile()),img=new Image();img.alt=`كارت تهنئة 2027 باسم ${me.name}`;img.src=url;await img.decode();
+  if(current===me&&me.v===v){me.url=url;$('card').append(img)}else URL.revokeObjectURL(url)})())}
+const putName=name=>{const width=$('card').clientWidth*Math.min(devicePixelRatio||1,2),layer=drawName(name,Math.min(S,Math.max(800,Math.round(width))));
+ layer.className='reveal';layer.setAttribute('aria-hidden','true');$('card').append(layer)};
+// changes only the picture in this tab: nothing is sent or stored
+async function renameCard(name){
+ const me=current;if(!me||name===me.name)return;await fonts;if(current!==me)return;
+ if(me.url)URL.revokeObjectURL(me.url);Object.assign(me,{name,v:(me.v||0)+1,file:null,shown:null,url:null});
+ [...$('card').children].slice(1).forEach(n=>n.remove());putName(name);
+ await wait(2500);if(current===me&&me.name===name)await showPicture(me)}
+$('rename').onclick=()=>{$('nameMsg').textContent='';$('newName').value=current.name;$('nameBox').showModal();$('newName').select()};
+$('nameForm').onsubmit=e=>{e.preventDefault();const n=$('newName').value.replace(/\s+/g,' ').trim();
+ if(n.length<2||!/^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u.test(n)){$('nameMsg').textContent='اكتب الاسم بالحروف بس.';$('newName').focus();return}
+ $('nameBox').close();renameCard(n).catch(console.warn)};
+$('nameReset').onclick=()=>{$('nameBox').close();renameCard(current.first).catch(console.warn)};
+$('nameClose').onclick=()=>$('nameBox').close();
 $('form').onsubmit=async e=>{
  e.preventDefault();$('msg').textContent='';
  try{
   const who=person($('code').value),name=who&&who.name;
   if(!name){$('msg').textContent='الكود ده مش موجود. راجعه واكتبه تاني.';$('code').select();return}
   await fonts;
-  const mine=current={name},width=$('card').clientWidth*Math.min(devicePixelRatio||1,2);
-  const layer=drawName(name,Math.min(S,Math.max(800,Math.round(width))));layer.className='reveal';layer.setAttribute('aria-hidden','true');
-  $('code').blur();$('card').append(layer);$('form').hidden=true;$('actions').hidden=false;
+  const mine=current={name,first:name};
+  $('code').blur();putName(name);$('form').hidden=true;$('actions').hidden=false;
   const dummy=new File([''],'a.jpg',{type:'image/jpeg'});
   $('share').hidden=!!window.claude||!(navigator.canShare&&navigator.canShare({files:[dummy]}));
   $('save').focus({preventScroll:true});openInbox(who,mine);
@@ -601,7 +659,7 @@ function startInbox(){closeInbox();const my=run,born=Date.now();note('بنحمّ
    if(r.error){closeInbox();setMe(null);if($('inbox').open)$('inbox').close();return}
    const fresh=r.items.map(m=>({id:m.id,from:deptName(m.dept),text:String(m.text),t:Date.parse(m.t)}));
    fresh.forEach(m=>{letters.set(m.id,m);lastId=Math.max(lastId,m.id)});drawList();
-   if(fresh.length){queue.push(...fresh.slice(-8));later(pump,Math.max(0,1500-(Date.now()-born)))}
+   if(fresh.length){queue.push(...fresh.slice(-60));later(pump,Math.max(0,1500-(Date.now()-born)))}
   }catch(err){if(my!==run)return;console.warn(err);note('مش قادرين نوصل للرسائل دلوقتي. بنحاول تاني.')}
   later(poll,CFG.poll||15000)};
  poll()}
@@ -620,17 +678,26 @@ const PAPER=['#ffd54a','#ff7eb0','#7df0d0','#fff','#9fd4ff','#ffb057'];
 function dress(el,n,count){
  const m=MOODS[Math.abs(n)%MOODS.length],R=Math.random;el.style.setProperty('--a',m[0]);el.style.setProperty('--b',m[1]);el.querySelectorAll('.bit').forEach(x=>x.remove());
  for(let i=0;i<count;i++){const b=document.createElement('b');b.className='bit';b.setAttribute('aria-hidden','true');
-  b.style.cssText=`left:${R()*100}%;width:${5+R()*5}px;height:${R()<.3?6:9+R()*6}px;border-radius:${R()<.3?'50%':'2px'};background:${PAPER[i%PAPER.length]};--d:${2.6+R()*2.6}s;--w:${-R()*5}s;--x:${R()*50-25}px;--r:${360+R()*500}deg`;el.append(b)}}
+  b.style.cssText=`left:${R()*100}%;width:${5+R()*5}px;height:${R()<.3?6:9+R()*6}px;border-radius:${R()<.3?'50%':'2px'};background:${PAPER[i%PAPER.length]};--d:${2.6+R()*2.6}s;--w:${-R()*5}s;--x:${R()*50-25}px;--r:${360+R()*500}deg`;el.append(b)}
+ for(let i=0;i<count*.6;i++){const b=document.createElement('b'),z=6+R()*20;b.className='bit bub';b.setAttribute('aria-hidden','true');
+  b.style.cssText=`left:${R()*100}%;width:${z}px;height:${z}px;--d:${3.5+R()*4}s;--w:${-R()*7}s;--x:${R()*40-20}px`;el.append(b)}}
+// an envelope that opens, with the greeting coming out of it
+const ENV='<svg class="env" viewBox="0 0 48 48"><path class="back" d="M6 19 24 7l18 12v20a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z"/><g class="paper"><rect x="11" y="11" width="26" height="25" rx="2.5"/><path class="heart" d="M24 27.5c-6-4-7.600-6.400-7.600-8.900a3.900 3.900 0 0 1 7.600-1.300 3.900 3.900 0 0 1 7.600 1.300c0 2.500-1.600 4.900-7.600 8.900z"/></g><path class="side" d="M6 19.500 21 31 6 41.200zM42 19.500 27 31l15 10.200z"/><path class="front" d="M6.800 41 22 29.600a3.400 3.400 0 0 1 4 0L41.200 41a3 3 0 0 1-2.200 1H9a3 3 0 0 1-2.200-1z"/></svg><b class="dot"></b>';
 function toast(title,text,go,lock,n){
  const b=document.createElement('button');showing++;b.type='button';b.className='toast';
- b.innerHTML=`<i class="seal" aria-hidden="true">${lock?'<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>':'<u></u>'}</i><small></small><strong></strong><span dir="auto"></span><em aria-hidden="true"></em>`;
+ b.innerHTML=`<i class="seal" aria-hidden="true">${lock?'<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>':ENV}</i><small></small><strong></strong><span dir="auto"></span><em aria-hidden="true"></em>`;
  b.querySelector('small').textContent=lock?'رسائل 2027':'وصلتك رسالة من';b.style.setProperty('--stay',lock?'8s':'11s');dress(b,lock?4:n,lock?6:16);
  b.querySelector('strong').textContent=title;b.querySelector('span').textContent=text;
- let gone=false;const leave=()=>{if(gone)return;gone=true;b.classList.add('out');later(()=>{b.remove();showing--;pump()},500)};
+ let gone=false;const leave=()=>{if(gone)return;gone=true;b.style.setProperty('--dx',Math.random()*120-60+'px');b.classList.add('out');
+  later(()=>{const rest=[...$('toasts').children].filter(x=>x!==b),was=rest.map(x=>[x.offsetLeft,x.offsetTop]);b.remove();showing--;
+   // the others glide into the free place
+   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)rest.forEach((x,i)=>{const dx=was[i][0]-x.offsetLeft,dy=was[i][1]-x.offsetTop;if(dx||dy)x.animate([{translate:`${dx}px ${dy}px`},{translate:'0 0'}],{duration:650,easing:'cubic-bezier(.2,.9,.3,1)'})});
+   pump()},1150)};
  b.onclick=()=>{leave();go()};$('toasts').append(b);later(leave,lock?8000:11000)}
+const room=()=>innerWidth<1080?Math.max(1,Math.min(innerWidth<=600?5:6,Math.floor((innerHeight-90)/100))):Math.max(1,Math.min(8,(innerWidth>=1280?2:1)*Math.floor((innerHeight-120)/142)))
 function pump(){
- if(!queue.length||showing>=(innerHeight<=500?1:innerWidth<=600?2:3))return;
- const m=queue.shift();toast(m.from,m.text,()=>openLetter(m),false,m.id);later(pump,1100)}
+ if(!queue.length||showing>=room())return;
+ const m=queue.shift();toast(m.from,m.text,()=>openLetter(m),false,m.id);later(pump,650)}
 $('inboxBtn').onclick=()=>mineOpen()?$('inbox').showModal():askLogin(current?current.code:'',()=>{if(!mineOpen()&&current)$('msg').textContent=''});
 $('inboxClose').onclick=()=>$('inbox').close();
 function openLetter(m){dress($('letter'),m.id,34);$('letterFrom').textContent=m.from;$('letterText').textContent=m.text;$('letterTo').textContent=viewing?'إلى '+viewing.name:'';
