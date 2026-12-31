@@ -158,6 +158,46 @@ button{transition:transform .2s,filter .2s,box-shadow .2s}button:hover:not(:disa
 .more{width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.more button{padding:0 16px;background:#0a1530e0}
 @media (min-width:1080px) and (min-height:501px){.actions button{padding:0 13px;font-size:18px}.actions{gap:8px;width:min(100%,840px)}}
 #sky .q{opacity:.85}
+/* message notification: a sealed invitation, and the letter it opens */
+#toasts{width:min(400px,100vw - 96px);gap:16px}
+.toast{position:relative;overflow:hidden;isolation:isolate;grid-template-columns:62px minmax(0,1fr);gap:0 16px;align-content:center;padding:18px 18px 20px;border:1px solid transparent;border-radius:20px;background:linear-gradient(150deg,#1b3b7ef7,#0a1735fa 62%) padding-box,linear-gradient(120deg,#8f6a2c,#fff0c2 28%,#c8923e 52%,#fff0c2 76%,#8f6a2c) border-box;box-shadow:0 22px 50px #000c,0 0 44px #e9b95a3d;animation:arrive 1.1s cubic-bezier(.16,1.1,.3,1) both,sway 5s ease-in-out 1.2s infinite}
+.toast::before{content:"";position:absolute;inset:-40% auto -40% -30%;width:34%;z-index:-1;background:linear-gradient(90deg,transparent,#fff2c838,transparent);transform:rotate(16deg);animation:gleam 4.2s ease-in-out .9s infinite}
+.toast::after{content:"";position:absolute;z-index:-1;left:-26px;bottom:-34px;width:124px;height:148px;background:#e9c980;opacity:.09;-webkit-mask:var(--q) center/contain no-repeat;mask:var(--q) center/contain no-repeat}
+.seal{grid-row:1/4;align-self:center;position:relative;width:62px;height:62px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff3c9,#e2b257 42%,#9a6a20 78%,#6f4812);box-shadow:inset 0 0 0 3px #ffe9ae66,inset 0 -5px 10px #5a380d99,0 6px 16px #0009;animation:stamp .7s cubic-bezier(.2,1.5,.4,1) .55s both}
+.seal::after{content:"";position:absolute;inset:6px;border-radius:50%;border:1px dashed #6f481299}
+.seal u{width:29px;height:35px;background:linear-gradient(#5b390c,#7d5216);-webkit-mask:var(--q) center/contain no-repeat;mask:var(--q) center/contain no-repeat}
+.toast .seal svg{grid-row:auto;width:30px;height:30px;stroke:#5b390c;stroke-width:1.9;animation:none}
+.toast small{font-size:14px;line-height:1.4;color:#c9d5ee}
+.toast strong{font-size:20px;line-height:1.35;background:linear-gradient(100deg,#f7e1a0,#fff8e0 45%,#e2b257);-webkit-background-clip:text;background-clip:text;color:transparent}
+.toast span{margin-top:3px;-webkit-line-clamp:2;color:#fff}
+.toast em{position:absolute;inset:auto 0 0;height:3px;transform-origin:right;background:linear-gradient(90deg,#c8923e,#fff0c2);animation:drain var(--stay) linear both}
+@keyframes arrive{0%{opacity:0;transform:perspective(900px) translateY(-46px) rotateX(62deg) scale(.86)}60%{opacity:1}to{opacity:1;transform:none}}
+@keyframes stamp{from{opacity:0;transform:scale(2.1) rotate(-28deg)}}
+@keyframes gleam{0%{left:-40%}45%,to{left:125%}}
+@keyframes drain{to{transform:scaleX(0)}}
+#letter{width:min(520px,100vw - 28px);padding:34px 26px 24px;text-align:center;overflow:auto;border:1px solid transparent;border-radius:24px;background:radial-gradient(circle at 50% 0,#29529f,#0b1a3d 68%) padding-box,linear-gradient(120deg,#8f6a2c,#fff0c2 28%,#c8923e 52%,#fff0c2 76%,#8f6a2c) border-box;box-shadow:0 30px 90px #000d,0 0 90px #e9b95a40}
+#letter[open]{animation:unfold .8s cubic-bezier(.16,1.1,.3,1) both}
+@keyframes unfold{from{opacity:0;transform:perspective(1200px) rotateX(-50deg) translateY(40px) scale(.9)}}
+#letter .seal{width:84px;height:84px;margin:0 auto 16px}#letter .seal u{width:39px;height:47px}
+#letter small{font-size:16px;color:#c9d5ee}#letter h2{margin:2px 0 20px;padding:0 0 18px;border:0;font-size:28px;background:linear-gradient(90deg,transparent 18%,#d9ae5a,transparent 82%) bottom/100% 1px no-repeat}
+#letterText{margin:0 0 18px;font-size:25px;line-height:1.6;color:#fff;white-space:pre-wrap;overflow-wrap:anywhere}#letterText.long{font-size:20px}
+#letterTo{margin:0 0 22px;color:#f7e1a0}
+#list li{margin:0 0 12px;padding:14px;border:1px solid #d9ae5a66;border-radius:14px;background:#07102699}#list strong{font-size:18px}
+@media(max-width:600px){.toast{grid-template-columns:50px minmax(0,1fr);gap:0 12px;padding:14px 14px 16px}.toast .seal{width:50px;height:50px}.toast .seal u{width:23px;height:28px}.toast strong{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.toast,.toast *,.toast::before,.seal,#letter[open]{animation:none!important}}
+/* festive colours */
+.toast{background:radial-gradient(circle at 88% -10%,#ffffff4d,transparent 46%) padding-box,linear-gradient(135deg,var(--a),var(--b)) padding-box,linear-gradient(120deg,#ffd257,#fffbe6 28%,#ffb52e 52%,#fffbe6 76%,#ffd257) border-box;border-width:2px;box-shadow:0 20px 46px #000a,0 0 46px color-mix(in srgb,var(--a) 65%,transparent)}
+.toast::before{background:linear-gradient(90deg,transparent,#ffffff70,transparent)}.toast::after{background:#fff;opacity:.13}
+.toast small{color:#fff;opacity:.92}.toast strong{background:none;color:#ffeb9c;text-shadow:0 1px 3px #0006}.toast span{text-shadow:0 1px 3px #0006}
+.toast em{height:4px;background:linear-gradient(90deg,#ffd257,#fff)}
+.bit{position:absolute;top:-16px;z-index:-1;opacity:.65;animation:fall var(--d) linear var(--w) infinite}
+@keyframes fall{to{transform:translate(var(--x),calc(100% + 170px)) rotate(var(--r))}}
+#letter{isolation:isolate;overflow:hidden auto;background:radial-gradient(circle at 50% -10%,#ffffff59,transparent 52%) padding-box,linear-gradient(160deg,var(--a),var(--b)) padding-box,linear-gradient(120deg,#ffd257,#fffbe6 28%,#ffb52e 52%,#fffbe6 76%,#ffd257) border-box;border-width:3px;box-shadow:0 30px 90px #000c,0 0 110px color-mix(in srgb,var(--a) 60%,transparent)}
+#letter .bit{animation-name:fall2;opacity:.6}@keyframes fall2{to{transform:translate(var(--x),620px) rotate(var(--r))}}
+#letter small,#letterTo{color:#fff}#letter h2{color:#ffeb9c;text-shadow:0 1px 4px #0006;background:linear-gradient(90deg,transparent 14%,#ffe08a,transparent 86%) bottom/100% 2px no-repeat}#letterText{text-shadow:0 1px 4px #0006}
+#letter .row button:not(.main){background:#00000038;border-color:#ffe08a;color:#fff}
+#list li{border:1px solid #ffd25780;background:linear-gradient(120deg,var(--a),var(--b))}#list strong{color:#ffeb9c}#list time,#list .del{color:#fff}
+@media (prefers-reduced-motion:reduce){.bit{animation:none;top:auto;bottom:8px;opacity:.35}}
 </style>
 </head>
 <body>
@@ -200,6 +240,7 @@ button{transition:transform .2s,filter .2s,box-shadow .2s}button:hover:not(:disa
   <input id="phone" type="tel" inputmode="tel" autocomplete="off" dir="ltr" placeholder="01012345678">
   <p class="hint">سيب الرقم فاضي لو عايز تختار الشخص من جهات الاتصال في واتساب.</p>
   <label class="tick" id="wallRow"><input type="checkbox" id="toWall"><span>اعرضها كمان على حائط التهاني (كل الموظفين هيشوفوها بعد المراجعة)</span></label>
+  <p class="hint" id="sendAs">زميلك هيشوف اسم إدارتك بس، واسمك بيظهر لأدمن الصفحة.</p>
   <p id="sendMsg" role="alert"></p>
   <div class="row"><button class="main" id="sendGo">ابعت على الصفحة</button><button type="button" id="waGo">ابعت واتساب</button></div>
   <button type="button" class="quiet" id="sendClose">إغلاق</button>
@@ -234,6 +275,12 @@ button{transition:transform .2s,filter .2s,box-shadow .2s}button:hover:not(:disa
  <p class="hint" id="wallNote"></p>
  <ul id="wall"></ul>
  <div class="row"><button type="button" id="wallClose">إغلاق</button></div>
+</dialog>
+<dialog id="letter" aria-labelledby="letterFrom">
+ <i class="seal" aria-hidden="true"><u></u></i>
+ <small>رسالة تهنئة من</small><h2 id="letterFrom"></h2>
+ <p id="letterText" dir="auto"></p><p id="letterTo"></p>
+ <div class="row"><button type="button" class="main" id="letterClose">شكرًا</button><button type="button" id="letterAll">كل رسائلي</button></div>
 </dialog>
 <dialog id="inbox" aria-labelledby="inboxTitle">
  <h2 id="inboxTitle">رسائلي</h2>
@@ -441,7 +488,7 @@ const rpc=async(fn,args)=>{
  if(!r.ok)throw new Error(fn+' '+r.status);return r.json()};
 const NET='مفيش اتصال دلوقتي. جرّب تاني بعد شوية.';
 for(const i of ['write1','write2'])$(i).hidden=false;
-$('inboxBtn').hidden=$('wallBtn').hidden=!live;$('wallRow').hidden=!live;$('sendGo').hidden=!live;
+$('inboxBtn').hidden=$('wallBtn').hidden=!live;$('wallRow').hidden=$('sendAs').hidden=!live;$('sendGo').hidden=!live;
 
 /* session: this tab only */
 let staff=null,me=null,afterLogin=null,viewing=null;
@@ -508,7 +555,7 @@ async function sendHere(){
  if(!text){say('اكتب الرسالة الأول.');$('text').focus();return}
  if(!me)return askLogin(current?current.code:'',sendHere);
  $('sendGo').disabled=true;
- try{const r=await rpc('send',{p_token:me.token,p_to:who.id,p_body:text,p_wall:$('toWall').checked});
+ try{const r=await rpc('send',{p_token:me.token,p_to:who.id,p_body:text,p_wall:$('toWall').checked,p_told:true});
   if(r.error==='session'||r.error==='must_change'){setMe(null);return askLogin('',sendHere)}
   if(r.error)return say({unknown:'الموظف ده لسه مش متسجّل في الرسائل. ابعتله على واتساب.',limit:'بعت رسائل كتير. جرّب تاني بعد ساعة.'}[r.error]||'الرسالة ما وصلتش. جرّب تاني.');
   $('text').value=$('toCode').value=$('phone').value='';$('emp').value='';$('toWall').checked=false;$('toName').textContent='';say(`وصلت رسالتك لـ ${who.name}`,true)
@@ -523,6 +570,9 @@ $('waGo').onclick=()=>{
  window.open('https://wa.me/'+n+'?text='+encodeURIComponent(text+link),'_blank','noopener');
  say('افتح واتساب واضغط إرسال هناك عشان الرسالة توصل.',true)};
 
+// "المالية | Finance" is shown as "إدارة المالية"
+const deptName=d=>{const a=String(d||'').split('|')[0].trim();return!a||a==='إدارة غير محددة'?'زميل من الشركة':/^(ال)?[إا]دارة/.test(a)?a:'إدارة '+a};
+
 /* wall */
 async function openWall(){
  if(!me)return askLogin(current?current.code:'',openWall);
@@ -531,7 +581,7 @@ async function openWall(){
   if(r.error){$('wallBox').close();setMe(null);return askLogin('',openWall)}
   $('wallNote').textContent=r.items.length?'':'لسه مفيش تهاني على الحائط. ابعت رسالة واختار "اعرضها على حائط التهاني".';
   $('wall').replaceChildren(...r.items.map(m=>{const li=document.createElement('li'),p=document.createElement('p'),a=document.createElement('small'),b=document.createElement('small');
-   p.dir='auto';p.textContent=m.text;a.textContent='من '+m.from;b.textContent='إلى '+m.to;li.append(p,a,b);return li}))
+   p.dir='auto';p.textContent=m.text;a.textContent='من '+deptName(m.dept);b.textContent='إلى '+m.to;li.append(p,a,b);return li}))
  }catch(e){console.warn(e);$('wallNote').textContent=NET}}
 $('wallBtn').onclick=$('wall1').onclick=openWall;$('inbox1').hidden=$('wall1').hidden=!live;$('wallClose').onclick=()=>$('wallBox').close();
 
@@ -549,7 +599,7 @@ function startInbox(){closeInbox();const my=run,born=Date.now();note('بنحمّ
   if(!document.hidden)try{
    const r=await rpc('inbox',{p_token:me.token,p_after:lastId});if(my!==run)return;
    if(r.error){closeInbox();setMe(null);if($('inbox').open)$('inbox').close();return}
-   const fresh=r.items.map(m=>({id:m.id,from:String(m.from),text:String(m.text),t:Date.parse(m.t)}));
+   const fresh=r.items.map(m=>({id:m.id,from:deptName(m.dept),text:String(m.text),t:Date.parse(m.t)}));
    fresh.forEach(m=>{letters.set(m.id,m);lastId=Math.max(lastId,m.id)});drawList();
    if(fresh.length){queue.push(...fresh.slice(-8));later(pump,Math.max(0,1500-(Date.now()-born)))}
   }catch(err){if(my!==run)return;console.warn(err);note('مش قادرين نوصل للرسائل دلوقتي. بنحاول تاني.')}
@@ -558,23 +608,34 @@ function startInbox(){closeInbox();const my=run,born=Date.now();note('بنحمّ
 function drawList(){
  const all=[...letters.values()].sort((a,b)=>b.id-a.id);$('count').textContent=all.length;
  note(all.length?'':'لسه مفيش رسائل. أول ما توصلك رسالة هتظهر على الشاشة.');
- $('list').replaceChildren(...all.map(m=>{const li=document.createElement('li'),w=document.createElement('time'),s=document.createElement('strong'),p=document.createElement('p'),d=document.createElement('button');
+ $('list').replaceChildren(...all.map(m=>{const li=document.createElement('li'),w=document.createElement('time');li.style.setProperty('--a',MOODS[m.id%5][0]);li.style.setProperty('--b',MOODS[m.id%5][1]);const s=document.createElement('strong'),p=document.createElement('p'),d=document.createElement('button');
   w.textContent=new Date(m.t).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});s.textContent=m.from;p.textContent=m.text;p.dir='auto';
   d.type='button';d.className='del';d.textContent='حذف';d.setAttribute('aria-label','حذف رسالة '+m.from);
   d.onclick=async()=>{if(d.textContent==='حذف'){d.textContent='تأكيد الحذف';return}d.disabled=true;
    try{const r=await rpc('delete',{p_token:me.token,p_msg:m.id});if(r.error)throw r;letters.delete(m.id);drawList()}catch(e){d.disabled=false;d.textContent='حذف';note(NET)}};
   li.append(w,s,p,d);return li}))}
-function toast(title,text,go,lock){
+// five festive colours, always the same one for the same message; paper confetti in the matching tones
+const MOODS=[['#d81e4a','#7a0b3a'],['#0a9a78','#064a52'],['#7b3fe0','#3b1480'],['#f07a1a','#a8213c'],['#0f8fd6','#1b3a9c']];
+const PAPER=['#ffd54a','#ff7eb0','#7df0d0','#fff','#9fd4ff','#ffb057'];
+function dress(el,n,count){
+ const m=MOODS[Math.abs(n)%MOODS.length],R=Math.random;el.style.setProperty('--a',m[0]);el.style.setProperty('--b',m[1]);el.querySelectorAll('.bit').forEach(x=>x.remove());
+ for(let i=0;i<count;i++){const b=document.createElement('b');b.className='bit';b.setAttribute('aria-hidden','true');
+  b.style.cssText=`left:${R()*100}%;width:${5+R()*5}px;height:${R()<.3?6:9+R()*6}px;border-radius:${R()<.3?'50%':'2px'};background:${PAPER[i%PAPER.length]};--d:${2.6+R()*2.6}s;--w:${-R()*5}s;--x:${R()*50-25}px;--r:${360+R()*500}deg`;el.append(b)}}
+function toast(title,text,go,lock,n){
  const b=document.createElement('button');showing++;b.type='button';b.className='toast';
- b.innerHTML=(lock?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3 6.5 9 6.5 9-6.5"/></svg>')+'<strong></strong><span dir="auto"></span>';
+ b.innerHTML=`<i class="seal" aria-hidden="true">${lock?'<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>':'<u></u>'}</i><small></small><strong></strong><span dir="auto"></span><em aria-hidden="true"></em>`;
+ b.querySelector('small').textContent=lock?'رسائل 2027':'وصلتك رسالة من';b.style.setProperty('--stay',lock?'8s':'11s');dress(b,lock?4:n,lock?6:16);
  b.querySelector('strong').textContent=title;b.querySelector('span').textContent=text;
  let gone=false;const leave=()=>{if(gone)return;gone=true;b.classList.add('out');later(()=>{b.remove();showing--;pump()},500)};
- b.onclick=()=>{leave();go()};$('toasts').append(b);later(leave,8000)}
+ b.onclick=()=>{leave();go()};$('toasts').append(b);later(leave,lock?8000:11000)}
 function pump(){
  if(!queue.length||showing>=(innerHeight<=500?1:innerWidth<=600?2:3))return;
- const m=queue.shift();toast(`رسالة من ${m.from}`,m.text,()=>{if(!$('inbox').open)$('inbox').showModal()});later(pump,1100)}
+ const m=queue.shift();toast(m.from,m.text,()=>openLetter(m),false,m.id);later(pump,1100)}
 $('inboxBtn').onclick=()=>mineOpen()?$('inbox').showModal():askLogin(current?current.code:'',()=>{if(!mineOpen()&&current)$('msg').textContent=''});
 $('inboxClose').onclick=()=>$('inbox').close();
+function openLetter(m){dress($('letter'),m.id,34);$('letterFrom').textContent=m.from;$('letterText').textContent=m.text;$('letterTo').textContent=viewing?'إلى '+viewing.name:'';
+ $('letterText').classList.toggle('long',m.text.length>110);if(!$('letter').open)$('letter').showModal()}
+$('letterClose').onclick=()=>$('letter').close();$('letterAll').onclick=()=>{$('letter').close();$('inbox').showModal()};
 // from the first screen: sign in, then the person's own card opens with their messages
 $('inbox1').onclick=()=>askLogin($('code').value.trim(),()=>{$('code').value=$('myCode').value;$('go').click()});
 $('pinBtn').onclick=()=>{$('inbox').close();askNew(me)};

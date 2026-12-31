@@ -27,10 +27,10 @@ button{padding:0 16px;background:transparent;color:#f3e3b8;cursor:pointer}button
 @media(max-width:600px){#show .marks h2{display:none}}
 </style></head><body>
 <form id="login"><div class="logo" role="img" aria-label="Q Group"></div><h1>أدمن كارت 2027</h1><label for="code">كود الموظف</label><input id="code" autocomplete="username" dir="ltr" required><label for="pin">الرقم السري</label><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" dir="ltr" required><button class="main" id="go">دخول</button><p class="w" id="msg" role="alert"></p></form>
-<main id="app" hidden><header><div class="logo" role="img" aria-label="Q Group"></div><h1>تهاني كارت 2027</h1><div class="bar" style="margin:0"><button class="main" id="play">اعرض الحائط على الشاشة</button><button id="out">خروج</button></div></header>
+<main id="app" hidden><header><div class="logo" role="img" aria-label="Q Group"></div><h1>رسائل كارت 2027</h1><div class="bar" style="margin:0"><button class="main" id="play">اعرض الحائط على الشاشة</button><button id="out">خروج</button></div></header>
 <ul id="stats"></ul><p class="w" id="note" role="status"></p>
-<div class="bar" id="tabs"><button data-f="wait"></button><button data-f="on"></button></div>
-<div class="bar"><input id="q" type="search" aria-label="بحث" placeholder="ابحث بالاسم أو نص الرسالة"><button id="all" hidden>وافق على كل اللي ظاهر</button></div>
+<div class="bar" id="tabs"><button data-f="wait"></button><button data-f="on"></button><button data-f="all"></button></div>
+<div class="bar"><input id="q" type="search" aria-label="بحث" placeholder="ابحث بالاسم أو الإدارة أو نص الرسالة"><button id="all" hidden>وافق على كل اللي ظاهر</button></div>
 <ul id="rows"></ul></main>
 <dialog id="show" aria-label="حائط التهاني"><div class="marks"><i class="g"></i><h2>تهاني 2027</h2><i class="d"></i></div><div id="slide"><p dir="auto"></p><div></div></div><button id="stop">إغلاق</button></dialog>
 <script src="config.js"></script>
@@ -70,7 +70,7 @@ function person(code){
 
 const CFG=window.CARD_CONFIG||{},NET='مفيش اتصال دلوقتي. بنحاول تاني.';
 const rpc=async(fn,a)=>{const r=await fetch(CFG.url.trim().replace(/\/+$/,'')+'/rest/v1/rpc/card_'+fn,{method:'POST',headers:{apikey:CFG.key.trim(),'Content-Type':'application/json'},body:JSON.stringify(a)});if(!r.ok)throw new Error(fn+' '+r.status);return r.json()};
-let token=null,data=null,filter='wait',timer,slides,busy=false;
+let token=null,data=null,filter='all',timer,slides,busy=false;
 try{token=sessionStorage.getItem('card-admin')}catch(e){}
 const setToken=t=>{token=t;try{t?sessionStorage.setItem('card-admin',t):sessionStorage.removeItem('card-admin')}catch(e){}};
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
@@ -84,17 +84,19 @@ $('login').onsubmit=async e=>{e.preventDefault();$('msg').textContent='';const w
   setToken(r.token);load()}catch(x){console.warn(x);$('msg').textContent='مفيش اتصال، أو ملف 4-upgrade.sql لسه ما اتشغّلش.'}finally{$('go').disabled=false}};
 async function load(){clearTimeout(timer);const mine=token;if(!mine)return;
  try{const r=await rpc('admin_list',{p_token:mine});if(mine!==token)return;if(r.error)return leave(r.error==='admin'?'الحساب ده مش أدمن.':'ادخل من جديد.');
-  data=r;$('login').hidden=true;$('app').hidden=false;$('note').textContent=r.older?`${r.older} رسالة خاصة بين الموظفين، ومش بتظهر هنا.`:'';if(!busy)draw()}
+  data=r;$('login').hidden=true;$('app').hidden=false;$('note').textContent=r.older?`${r.older} رسالة خاصة اتبعتت قبل التحديث ده، ومش بتظهر هنا.`:'';if(!busy)draw()}
  catch(x){console.warn(x);$(data?'note':'msg').textContent=NET}
  timer=setTimeout(load,CFG.poll||20000)}
-const kinds={wait:m=>m.wall&&!m.approved,on:m=>m.wall&&m.approved,all:m=>m.wall};
-const seen=()=>{const q=$('q').value.trim().toLowerCase();return data.items.filter(kinds[filter]).filter(m=>!q||(m.from+' '+m.to+' '+m.text).toLowerCase().includes(q))};
+const kinds={wait:m=>m.wall&&!m.approved,on:m=>m.wall&&m.approved,all:()=>true};
+// "المالية | Finance" is shown as "إدارة المالية"
+const deptName=d=>{const a=String(d||'').split('|')[0].trim();return!a||a==='إدارة غير محددة'?'زميل من الشركة':/^(ال)?[إا]دارة/.test(a)?a:'إدارة '+a};
+const seen=()=>{const q=$('q').value.trim().toLowerCase();return data.items.filter(kinds[filter]).filter(m=>!q||(m.from+' '+m.to+' '+m.from_dept+' '+m.to_dept+' '+m.text).toLowerCase().includes(q))};
 function draw(){
  $('stats').replaceChildren(...[[data.total,'رسالة'],[data.senders,'موظف بعت'],[`${data.active} / ${data.staff}`,'فعّلوا الرقم السري']].map(([n,t])=>{const li=el('li'),b=el('b',n);li.append(b,t);return li}));
  for(const b of $('tabs').children){const f=b.dataset.f;b.textContent={wait:'منتظرة الموافقة',on:'على الحائط',all:'كل الرسائل'}[f]+` (${data.items.filter(kinds[f]).length})`;b.setAttribute('aria-pressed',String(f===filter))}
  const list=seen(),cut=list.slice(0,300);$('all').hidden=filter!=='wait'||!cut.length;$('play').disabled=!data.items.some(kinds.on);
  $('rows').replaceChildren(...cut.map(m=>{const li=el('li'),p=el('p',m.text),s=el('small'),a=el('div',null,'acts');p.dir='auto';
-  s.append('من ',el('span',m.from),' إلى ',el('span',m.to),' · '+new Date(m.t).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'');
+  const who=(n,d)=>[el('span',n),d?` (${d.split('|')[0].trim()})`:''];s.append('من ',...who(m.from,m.from_dept),' إلى ',...who(m.to,m.to_dept),' · '+new Date(m.t).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+(m.wall?(m.approved?' · على الحائط':' · منتظرة الموافقة'):' · خاصة'));
   if(m.wall){const b=el('button',m.approved?'شيلها من الحائط':'وافق',m.approved?'':'main');b.onclick=()=>act('admin_approve',{p_ids:[m.id],p_ok:!m.approved});a.append(b)}
   const d=el('button','حذف','del');d.onclick=()=>{if(d.textContent==='حذف'){d.textContent='تأكيد الحذف';busy=true;setTimeout(()=>{busy=false;d.textContent='حذف'},5000);return}act('admin_delete',{p_msg:m.id})};a.append(d);li.append(p,s,a);return li}));
  if(!cut.length)$('rows').append(el('li','مفيش رسائل هنا.'));else if(list.length>300)$('rows').append(el('li','ظاهر أول 300 رسالة. استخدم البحث للباقي.'))}
@@ -103,7 +105,7 @@ $('tabs').onclick=e=>{const f=e.target.dataset.f;if(f){filter=f;draw()}};$('q').
 $('all').onclick=()=>act('admin_approve',{p_ids:seen().slice(0,300).map(m=>m.id),p_ok:true});
 $('out').onclick=()=>{const t=token;leave();rpc('logout',{p_token:t}).catch(()=>{})};
 $('play').onclick=()=>{let last=null;const next=()=>{const on=data.items.filter(kinds.on);if(!on.length)return $('show').close();const i=on.findIndex(m=>m.id===last),m=on[(i+1)%on.length];last=m.id;
-  const o=$('slide'),n=o.cloneNode(true);n.className=m.text.length>120?'long':'';n.querySelector('p').textContent=m.text;n.querySelector('div').textContent=`من ${m.from} إلى ${m.to}`;o.replaceWith(n)};
+  const o=$('slide'),n=o.cloneNode(true);n.className=m.text.length>120?'long':'';n.querySelector('p').textContent=m.text;n.querySelector('div').textContent=`من ${deptName(m.from_dept)} إلى ${m.to}`;o.replaceWith(n)};
  $('show').showModal();next();clearInterval(slides);slides=setInterval(next,CFG.slide||8000);if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})};
 $('stop').onclick=()=>$('show').close();$('show').onclose=()=>{clearInterval(slides);if(document.fullscreenElement)document.exitFullscreen()};
 if(token)load();
