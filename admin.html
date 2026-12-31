@@ -25,6 +25,8 @@ button{padding:0 16px;background:transparent;color:#f3e3b8;cursor:pointer}button
 #show::before{content:"";position:absolute;inset:0;margin:auto;height:120vmin;aspect-ratio:0.835;background:linear-gradient(115deg,#2a5cb0,#e9c980 50%,#2a5cb0);opacity:.13;-webkit-mask:var(--q) center/contain no-repeat;mask:var(--q) center/contain no-repeat}#show>*{position:relative}
 #show .marks{display:flex;justify-content:space-between;align-items:center;gap:20px}#show .marks i{height:clamp(30px,8vmin,90px);background-position:center;background-size:contain;background-repeat:no-repeat}#show .g{aspect-ratio:3.400;background-image:var(--grp)}#show .d{aspect-ratio:3.306;background-image:var(--dev)}
 @media(max-width:600px){#show .marks h2{display:none}}
+#slide{justify-self:center;width:min(100%,1300px);padding:6vmin 5vmin;border:2px solid #ffffffa6;border-radius:6vmin 4vmin 7vmin 4vmin;background:radial-gradient(80% 60% at 30% -14%,#ffffff94,transparent 66%),linear-gradient(135deg,var(--a),var(--b));box-shadow:inset 0 3px 1px #fffc,inset 0 -5vmin 8vmin #ffffff24,0 4vmin 10vmin #000a,0 0 16vmin color-mix(in srgb,var(--a) 60%,transparent);text-shadow:0 2px 10px #0008}#slide div{color:#fff0ad}#slide p{margin-bottom:2.5vmin}
+#show>b{position:absolute;top:-30px;border-radius:2px;opacity:.75;animation:conf var(--d) linear var(--w) infinite}@keyframes conf{to{transform:translate(var(--x),calc(100vh + 60px)) rotate(var(--r))}}@media(prefers-reduced-motion:reduce){#show>b{display:none}}
 </style></head><body>
 <form id="login"><div class="logo" role="img" aria-label="Q Group"></div><h1>أدمن كارت 2027</h1><label for="code">كود الموظف</label><input id="code" autocomplete="username" dir="ltr" required><label for="pin">الرقم السري</label><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" dir="ltr" required><button class="main" id="go">دخول</button><p class="w" id="msg" role="alert"></p></form>
 <main id="app" hidden><header><div class="logo" role="img" aria-label="Q Group"></div><h1>رسائل كارت 2027</h1><div class="bar" style="margin:0"><button class="main" id="play">اعرض الحائط على الشاشة</button><button id="out">خروج</button></div></header>
@@ -87,6 +89,8 @@ async function load(){clearTimeout(timer);const mine=token;if(!mine)return;
   data=r;$('login').hidden=true;$('app').hidden=false;$('note').textContent=r.older?`${r.older} رسالة خاصة اتبعتت قبل التحديث ده، ومش بتظهر هنا.`:'';if(!busy)draw()}
  catch(x){console.warn(x);$(data?'note':'msg').textContent=NET}
  timer=setTimeout(load,CFG.poll||20000)}
+const MOODS=[['#d81e4a','#7a0b3a'],['#0a9a78','#064a52'],['#7b3fe0','#3b1480'],['#f07a1a','#a8213c'],['#0f8fd6','#1b3a9c']];
+const PAPER=['#ffd54a','#ff7eb0','#7df0d0','#fff','#9fd4ff','#ffb057'];for(let i=0;i<46;i++){const b=document.createElement('b'),R=Math.random;b.setAttribute('aria-hidden','true');b.style.cssText=`left:${R()*100}%;width:${7+R()*8}px;height:${10+R()*10}px;background:${PAPER[i%6]};--d:${6+R()*7}s;--w:${-R()*13}s;--x:${R()*160-80}px;--r:${400+R()*700}deg`;$('show').append(b)}
 const kinds={wait:m=>m.wall&&!m.approved,on:m=>m.wall&&m.approved,all:()=>true};
 // "المالية | Finance" is shown as "إدارة المالية"
 const deptName=d=>{const a=String(d||'').split('|')[0].trim();return!a||a==='إدارة غير محددة'?'زميل من الشركة':/^(ال)?[إا]دارة/.test(a)?a:'إدارة '+a};
@@ -105,7 +109,7 @@ $('tabs').onclick=e=>{const f=e.target.dataset.f;if(f){filter=f;draw()}};$('q').
 $('all').onclick=()=>act('admin_approve',{p_ids:seen().slice(0,300).map(m=>m.id),p_ok:true});
 $('out').onclick=()=>{const t=token;leave();rpc('logout',{p_token:t}).catch(()=>{})};
 $('play').onclick=()=>{let last=null;const next=()=>{const on=data.items.filter(kinds.on);if(!on.length)return $('show').close();const i=on.findIndex(m=>m.id===last),m=on[(i+1)%on.length];last=m.id;
-  const o=$('slide'),n=o.cloneNode(true);n.className=m.text.length>120?'long':'';n.querySelector('p').textContent=m.text;n.querySelector('div').textContent=`من ${deptName(m.from_dept)} إلى ${m.to}`;o.replaceWith(n)};
+  const o=$('slide'),n=o.cloneNode(true);n.className=m.text.length>120?'long':'';const c=MOODS[m.id%5];n.style.setProperty('--a',c[0]);n.style.setProperty('--b',c[1]);n.querySelector('p').textContent=m.text;n.querySelector('div').textContent=`من ${deptName(m.from_dept)} إلى ${m.to}`;o.replaceWith(n)};
  $('show').showModal();next();clearInterval(slides);slides=setInterval(next,CFG.slide||8000);if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})};
 $('stop').onclick=()=>$('show').close();$('show').onclose=()=>{clearInterval(slides);if(document.fullscreenElement)document.exitFullscreen()};
 if(token)load();

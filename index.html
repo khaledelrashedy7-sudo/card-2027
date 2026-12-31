@@ -231,6 +231,30 @@ button{transition:transform .2s,filter .2s,box-shadow .2s}button:hover:not(:disa
 @keyframes ping{from{opacity:.9}to{opacity:0;transform:scale(2.4)}}
 @media(max-width:600px){.toast .seal{border-radius:14px}.toast .seal .env{width:32px;height:32px}.dot{width:13px;height:13px;border-width:2px}}
 @media (prefers-reduced-motion:reduce){.env *,.dot,.dot::after{animation:none!important}.env .paper{transform:translateY(-5px)}.dot::after{display:none}}
+/* greetings wall */
+#wallBox{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:max(16px,env(safe-area-inset-top)) max(16px,4vw) 48px;isolation:isolate;background:radial-gradient(70% 46% at 50% 0,#3566c4,transparent 72%),radial-gradient(44% 40% at 4% 74%,#7b3fe066,transparent 70%),radial-gradient(44% 40% at 98% 62%,#d81e4a4d,transparent 70%),#08122b}
+#wallBox[open]{animation:wallin .5s ease-out both}@keyframes wallin{from{opacity:0}}
+#wallBox::after{content:none}
+#wallBox::before{content:"";position:fixed;z-index:-1;inset:0;margin:auto;height:112vmin;aspect-ratio:.83;opacity:.13;background:linear-gradient(120deg,#c98a2c,#ffe3a0,#c98a2c);-webkit-mask:var(--q) center/contain no-repeat;mask:var(--q) center/contain no-repeat}
+.wtop{display:flex;justify-content:space-between;align-items:center;max-width:1240px;margin:0 auto}.wlogo{height:42px;aspect-ratio:3.4;background:var(--grp) center/contain no-repeat}
+#wallTitle{margin:10px 0 0;padding:0;border:0;text-align:center;font-size:clamp(32px,5.4vw,60px);line-height:1.35;background:linear-gradient(100deg,#d9ae5a,#fff6d8 40%,#ffd257 62%,#fff6d8);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 7s ease-in-out infinite alternate}
+@keyframes shimmer{to{background-position:100% 0}}
+#wallNote{margin:2px auto 22px;text-align:center;color:#dbe5fb;max-width:44em}
+#star{position:relative;isolation:isolate;overflow:hidden;display:grid;align-content:center;gap:14px;width:min(100%,900px);height:auto;min-height:min(290px,38dvh);margin:0 auto 30px;padding:30px clamp(20px,5vw,64px);white-space:normal;text-align:center;color:#fff;border:1.5px solid #ffffffa6;border-radius:38px 28px 42px 26px;background:radial-gradient(80% 60% at 30% -14%,#ffffff94,transparent 66%),linear-gradient(135deg,var(--a),var(--b));box-shadow:inset 0 2px 1px #fffc,inset 0 -30px 50px #ffffff24,inset 0 0 34px #ffffff2b,0 26px 70px #000a,0 0 90px color-mix(in srgb,var(--a) 60%,transparent);animation:spot 1s cubic-bezier(.16,1.1,.3,1) both}
+#star[hidden]{display:none}@keyframes spot{from{opacity:0;transform:perspective(1200px) rotateX(38deg) scale(.88)}}
+#star .big{font-size:clamp(26px,4.4vw,50px);line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 2px 10px #0007}#star.long .big{font-size:clamp(19px,2.6vw,30px)}
+#star .who{font-size:clamp(17px,2vw,22px);color:#fff0ad;text-shadow:0 1px 6px #0009}#star .bit{animation-name:fall3}#star .bub{animation-name:swim3!important}@keyframes fall3{to{transform:translate(var(--x),440px) rotate(var(--r))}}@keyframes swim3{to{transform:translate(var(--x),-420px)}}
+#wall{max-width:1240px;margin:0 auto 26px;columns:4 250px;column-gap:18px}
+#wall li{margin:0 0 18px;padding:0;border:0;background:none;border-radius:0;break-inside:avoid}
+#wall button{display:grid;gap:3px;width:100%;height:auto;padding:22px 20px 18px;white-space:normal;text-align:start;color:#fff;border:1px solid #ffffff80;border-radius:26px 20px 28px 18px;background:radial-gradient(90% 50% at 34% -12%,#ffffff8c,transparent 70%),radial-gradient(60px 60px at 92% 96%,#ffffff3d,transparent 72%),linear-gradient(140deg,var(--a),var(--b));box-shadow:inset 0 1.5px 1px #fffc,inset 0 -16px 26px #ffffff1f,0 14px 32px #0008;transition:transform .3s cubic-bezier(.2,1.3,.4,1),box-shadow .3s}
+#wall button.in{animation:pinup .8s cubic-bezier(.16,1.2,.3,1) var(--w) both}#wall button.sway.in{animation:pinup .8s cubic-bezier(.16,1.2,.3,1) var(--w) both,bob 6s ease-in-out calc(var(--w) + .9s) infinite alternate}
+@keyframes pinup{from{opacity:0;transform:translateY(60px) rotate(-5deg) scale(.86)}}@keyframes bob{to{translate:0 -7px}}
+#wall button:hover{transform:translateY(-8px) scale(1.03);box-shadow:inset 0 1.5px 1px #fffc,0 24px 46px #000a,0 0 44px color-mix(in srgb,var(--a) 70%,transparent)}
+#wall p{margin:0 0 10px;font-size:20px;line-height:1.6;text-shadow:0 1px 5px #0008}#wall .short p{font-size:26px;line-height:1.45}#wall .long p{font-size:17px}
+#wall strong{font-weight:400;font-size:17px;color:#fff0ad;text-shadow:0 1px 5px #0009}#wall small{color:#fff;font-size:15px}
+#wallWrite{display:block;margin:0 auto;background:linear-gradient(#f7e1a0,#c8923e);color:#1a1405}
+@media (max-width:600px){.wlogo{height:32px}#wall{columns:1}#star{border-radius:28px 22px 30px 20px}}
+@media (prefers-reduced-motion:reduce){#wallBox *,#wallBox{animation:none!important}}
 </style>
 </head>
 <body>
@@ -305,10 +329,11 @@ button{transition:transform .2s,filter .2s,box-shadow .2s}button:hover:not(:disa
  </form>
 </dialog>
 <dialog id="wallBox" aria-labelledby="wallTitle">
- <h2 id="wallTitle">حائط التهاني</h2>
- <p class="hint" id="wallNote"></p>
+ <header class="wtop"><i class="wlogo" role="img" aria-label="Q Group"></i><button type="button" id="wallClose">إغلاق</button></header>
+ <h2 id="wallTitle">حائط تهاني 2027</h2><p id="wallNote" role="status"></p>
+ <button type="button" id="star" hidden><span class="big"></span><span class="who"></span></button>
  <ul id="wall"></ul>
- <div class="row"><button type="button" id="wallClose">إغلاق</button></div>
+ <button type="button" id="wallWrite">ابعت تهنئة وشارك على الحائط</button>
 </dialog>
 <dialog id="nameBox" aria-labelledby="nameTitle">
  <h2 id="nameTitle">عدّل اسمك على الكارت</h2>
@@ -631,16 +656,32 @@ $('waGo').onclick=()=>{
 // "المالية | Finance" is shown as "إدارة المالية"
 const deptName=d=>{const a=String(d||'').split('|')[0].trim();return!a||a==='إدارة غير محددة'?'زميل من الشركة':/^(ال)?[إا]دارة/.test(a)?a:'إدارة '+a};
 
-/* wall */
+/* wall: one greeting in the spotlight, all of them below as coloured cards */
+let wallItems=[],wallTimer,starTimer,starAt=0;
+const reach=(a,b)=>`من ${deptName(a)} إلى ${b}`;
+function spotlight(){
+ const m=wallItems[starAt++%wallItems.length],o=$('star'),n=o.cloneNode(true);if(!m)return;
+ n.hidden=false;n.querySelector('.big').textContent=m.text;n.querySelector('.big').dir='auto';n.querySelector('.who').textContent=reach(m.dept,m.to);
+ n.classList.toggle('long',m.text.length>90);dress(n,m.id,26);n.onclick=()=>openLetter({...m,from:deptName(m.dept)});o.replaceWith(n)}
+function drawWall(items){
+ const was=new Set(wallItems.map(m=>m.id)),first=!was.size;wallItems=items;
+ $('wallNote').textContent=items.length?`${items.length} تهنئة من زمايلك. اضغط على أي تهنئة عشان تفتحها.`:'الحائط مستني أول تهنئة. ابعت رسالة واختار "اعرضها كمان على حائط التهاني".';
+ $('wall').replaceChildren(...items.map((m,i)=>{const li=document.createElement('li'),b=document.createElement('button'),p=document.createElement('p'),f=document.createElement('strong'),t=document.createElement('small'),c=MOODS[m.id%5];
+  b.type='button';b.style.setProperty('--a',c[0]);b.style.setProperty('--b',c[1]);b.style.setProperty('--w',(first?Math.min(i,24)*70:0)+'ms');b.className=(m.text.length<=34?'short':m.text.length>130?'long':'')+(first||!was.has(m.id)?' in':'')+(i<18?' sway':'');
+  p.dir='auto';p.textContent=m.text;f.textContent='من '+deptName(m.dept);t.textContent='إلى '+m.to;b.append(p,f,t);b.onclick=()=>openLetter({...m,from:deptName(m.dept)});li.append(b);return li}));
+ clearInterval(starTimer);if(!items.length){$('star').hidden=true;return}
+ if(first)starAt=0;spotlight();if(items.length>1&&!matchMedia('(prefers-reduced-motion:reduce)').matches)starTimer=setInterval(()=>{if(!document.hidden&&!$('letter').open)spotlight()},6500)}
 async function openWall(){
  if(!me)return askLogin(current?current.code:'',openWall);
- $('wall').replaceChildren();$('wallNote').textContent='بنحمّل التهاني…';if(!$('wallBox').open)$('wallBox').showModal();
- try{const r=await rpc('wall',{p_token:me.token});
+ if(!$('wallBox').open){wallItems=[];$('wall').replaceChildren();$('star').hidden=true;$('wallNote').textContent='بنحمّل التهاني…';$('wallBox').showModal();$('wallBox').scrollTop=0}
+ clearTimeout(wallTimer);
+ try{const r=await rpc('wall',{p_token:me.token});if(!$('wallBox').open)return;
   if(r.error){$('wallBox').close();setMe(null);return askLogin('',openWall)}
-  $('wallNote').textContent=r.items.length?'':'لسه مفيش تهاني على الحائط. ابعت رسالة واختار "اعرضها على حائط التهاني".';
-  $('wall').replaceChildren(...r.items.map(m=>{const li=document.createElement('li'),p=document.createElement('p'),a=document.createElement('small'),b=document.createElement('small');
-   p.dir='auto';p.textContent=m.text;a.textContent='من '+deptName(m.dept);b.textContent='إلى '+m.to;li.append(p,a,b);return li}))
- }catch(e){console.warn(e);$('wallNote').textContent=NET}}
+  if(!wallItems.length||r.items.map(m=>m.id).join()!==wallItems.map(m=>m.id).join())drawWall(r.items)
+ }catch(e){console.warn(e);if(!wallItems.length)$('wallNote').textContent=NET}
+ if($('wallBox').open)wallTimer=setTimeout(openWall,CFG.poll?CFG.poll*2:25000)}
+$('wallBox').onclose=()=>{clearInterval(starTimer);clearTimeout(wallTimer)};
+$('wallWrite').onclick=()=>{$('wallBox').close();$('write1').click();$('toWall').checked=true};
 $('wallBtn').onclick=$('wall1').onclick=openWall;$('inbox1').hidden=$('wall1').hidden=!live;$('wallClose').onclick=()=>$('wallBox').close();
 
 /* inbox and flying notifications */
@@ -700,7 +741,7 @@ function pump(){
  const m=queue.shift();toast(m.from,m.text,()=>openLetter(m),false,m.id);later(pump,650)}
 $('inboxBtn').onclick=()=>mineOpen()?$('inbox').showModal():askLogin(current?current.code:'',()=>{if(!mineOpen()&&current)$('msg').textContent=''});
 $('inboxClose').onclick=()=>$('inbox').close();
-function openLetter(m){dress($('letter'),m.id,34);$('letterFrom').textContent=m.from;$('letterText').textContent=m.text;$('letterTo').textContent=viewing?'إلى '+viewing.name:'';
+function openLetter(m){dress($('letter'),m.id,34);$('letterFrom').textContent=m.from;$('letterText').textContent=m.text;$('letterTo').textContent=m.to?'إلى '+m.to:viewing?'إلى '+viewing.name:'';$('letterAll').hidden=!!m.to;
  $('letterText').classList.toggle('long',m.text.length>110);if(!$('letter').open)$('letter').showModal()}
 $('letterClose').onclick=()=>$('letter').close();$('letterAll').onclick=()=>{$('letter').close();$('inbox').showModal()};
 // from the first screen: sign in, then the person's own card opens with their messages
