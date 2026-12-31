@@ -100,9 +100,9 @@ function draw(){
  for(const b of $('tabs').children){const f=b.dataset.f;b.textContent={wait:'منتظرة الموافقة',on:'على الحائط',all:'كل الرسائل'}[f]+` (${data.items.filter(kinds[f]).length})`;b.setAttribute('aria-pressed',String(f===filter))}
  const list=seen(),cut=list.slice(0,300);$('all').hidden=filter!=='wait'||!cut.length;$('play').disabled=!data.items.some(kinds.on);
  $('rows').replaceChildren(...cut.map(m=>{const li=el('li'),p=el('p',m.text),s=el('small'),a=el('div',null,'acts');p.dir='auto';
-  const who=(n,d)=>[el('span',n),d?` (${d.split('|')[0].trim()})`:''];s.append('من ',...who(m.from,m.from_dept),' إلى ',...who(m.to,m.to_dept),' · '+new Date(m.t).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+(m.wall?(m.approved?' · على الحائط':' · منتظرة الموافقة'):' · خاصة'));
+  const who=(n,d)=>[el('span',n),d?` (${d.split('|')[0].trim()})`:''];s.append('من ',...who(m.from,m.from_dept),' إلى ',...who(m.to,m.to_dept),m.n>1&&!/^\d|^زميلين$/.test(m.to)?` (${m.n})`:'',' · '+new Date(m.t).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+(m.wall?(m.approved?' · على الحائط':' · منتظرة الموافقة'):' · خاصة'));
   if(m.wall){const b=el('button',m.approved?'شيلها من الحائط':'وافق',m.approved?'':'main');b.onclick=()=>act('admin_approve',{p_ids:[m.id],p_ok:!m.approved});a.append(b)}
-  const d=el('button','حذف','del');d.onclick=()=>{if(d.textContent==='حذف'){d.textContent='تأكيد الحذف';busy=true;setTimeout(()=>{busy=false;d.textContent='حذف'},5000);return}act('admin_delete',{p_msg:m.id})};a.append(d);li.append(p,s,a);return li}));
+  const d=el('button','حذف','del');d.onclick=()=>{if(d.textContent==='حذف'){d.textContent=m.n>1?`تأكيد الحذف من عند ${m.n}`:'تأكيد الحذف';busy=true;setTimeout(()=>{busy=false;d.textContent='حذف'},5000);return}act('admin_delete',{p_msg:m.id})};a.append(d);li.append(p,s,a);return li}));
  if(!cut.length)$('rows').append(el('li','مفيش رسائل هنا.'));else if(list.length>300)$('rows').append(el('li','ظاهر أول 300 رسالة. استخدم البحث للباقي.'))}
 async function act(fn,a){busy=false;try{const r=await rpc(fn,{p_token:token,...a});if(r.error)return leave('ادخل من جديد.');await load()}catch(x){console.warn(x);$('note').textContent=NET}}
 $('tabs').onclick=e=>{const f=e.target.dataset.f;if(f){filter=f;draw()}};$('q').oninput=()=>draw();

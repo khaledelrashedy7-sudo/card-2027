@@ -267,6 +267,12 @@ button{transition:transform .2s,filter .2s,box-shadow .2s}button:hover:not(:disa
 /* under my messages: the account buttons */
 .mfoot{display:flex;justify-content:center;gap:10px;margin:-2px 20px max(12px,env(safe-area-inset-bottom))}.mfoot button{height:44px;padding:0 18px;font-size:16px;background:#ffffff1a;border-color:#ffffff59;color:#fff}
 #mailWrite{width:calc(100% - 40px);margin-bottom:12px}@media (max-width:760px){#mailWrite{width:calc(100% - 24px)}}#letter .row{flex-wrap:wrap}
+/* one message to several colleagues */
+#byCode,#byPhone,#onePick,#manyPick{display:grid;gap:6px}#byCode[hidden],#byPhone[hidden],#onePick[hidden],#manyPick[hidden],.seg[hidden]{display:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:6px;border:1px solid #d9ae5a80;border-radius:14px;background:#071026}.seg button{height:44px;padding:0 8px;font-size:17px;border:0;background:none;color:#f3e3b8}.seg [aria-pressed=true]{background:linear-gradient(#f7e1a0,#d9ae5a);color:#1a1405}
+.picks{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}.picks b{flex:1 1 100%;font-weight:400;color:#f7e1a0}.picks button{flex:1 1 auto;height:44px;padding:0 12px;font-size:16px}
+#people{list-style:none;margin:4px 0 6px;padding:4px;max-height:232px;overflow-y:auto;overscroll-behavior:contain;border:1px solid #d9ae5a60;border-radius:12px;background:#071026}
+#people label{display:flex;align-items:center;gap:12px;min-height:46px;margin:0;padding:4px 10px;border-radius:9px;font-size:17px;line-height:1.35;color:#fff;cursor:pointer}#people label:has(:checked){background:#d9ae5a38}#people input{flex:none;width:22px;height:22px;margin:0;accent-color:#d9ae5a}#people small{display:block;font-size:14px;color:#b9c4dc}#people span{min-width:0;overflow-wrap:anywhere}#people .none{padding:14px;color:#b9c4dc}
 </style>
 </head>
 <body>
@@ -298,17 +304,27 @@ button{transition:transform .2s,filter .2s,box-shadow .2s}button:hover:not(:disa
  <form id="sendForm" novalidate>
   <button type="button" class="quiet" id="pickLogin">اختار من قائمة الموظفين</button>
   <div id="picker" hidden>
+   <div class="seg" id="mode" role="group" aria-label="هتبعت لمين" hidden><button type="button" aria-pressed="true" id="oneBtn">زميل واحد</button><button type="button" aria-pressed="false" id="manyBtn">أكتر من زميل</button></div>
    <label for="dept">الإدارة</label><select id="dept"></select>
-   <label for="emp">الموظف</label><select id="emp" disabled></select>
+   <div id="onePick"><label for="emp">الموظف</label><select id="emp" disabled></select></div>
+   <div id="manyPick" hidden>
+    <label for="find">ابحث بالاسم</label><input id="find" type="search" autocomplete="off" dir="auto">
+    <div class="picks"><b id="picked" role="status"></b><button type="button" id="pickAll"></button><button type="button" id="pickNone">امسح الاختيار</button></div>
+    <ul id="people"></ul>
+   </div>
   </div>
+  <div id="byCode">
   <label for="toCode" id="codeLabel">كود الموظف اللي هتبعتله</label>
   <input id="toCode" autocomplete="off" autocapitalize="characters" dir="ltr">
   <p id="toName" role="status"></p>
+  </div>
   <label for="text">الرسالة</label>
   <textarea id="text" maxlength="300" dir="auto" placeholder="كل سنة وانت طيب"></textarea>
+  <div id="byPhone">
   <label for="phone">رقم واتساب (لو هتبعتها واتساب)</label>
   <input id="phone" type="tel" inputmode="tel" autocomplete="off" dir="ltr" placeholder="01012345678">
   <p class="hint">سيب الرقم فاضي لو عايز تختار الشخص من جهات الاتصال في واتساب.</p>
+  </div>
   <label class="tick" id="wallRow"><input type="checkbox" id="toWall"><span>اعرضها كمان على حائط التهاني (كل الموظفين هيشوفوها بعد المراجعة)</span></label>
   <p class="hint" id="sendAs">زميلك هيشوف اسم إدارتك بس، واسمك بيظهر لأدمن الصفحة.</p>
   <p id="sendMsg" role="alert"></p>
@@ -587,7 +603,7 @@ $('inboxBtn').hidden=$('wallBtn').hidden=!live;$('wallRow').hidden=$('sendAs').h
 /* session: this tab only */
 let staff=null,me=null,afterLogin=null,viewing=null;
 try{me=JSON.parse(sessionStorage.getItem('card-me'))}catch(e){}
-const setMe=m=>{if(!m||!me||m.id!==me.id)staff=null;me=m;try{m?sessionStorage.setItem('card-me',JSON.stringify(m)):sessionStorage.removeItem('card-me')}catch(e){}paintMe()};
+const setMe=m=>{if(!m||!me||m.id!==me.id){staff=null;if(m||me)setTimeout(()=>{picks.clear();setMany(false);paintPicker()})}me=m;try{m?sessionStorage.setItem('card-me',JSON.stringify(m)):sessionStorage.removeItem('card-me')}catch(e){}paintMe()};
 const mineOpen=()=>!!(me&&viewing&&me.id===viewing.id);
 function paintMe(){
  $('inboxBtn').classList.toggle('locked',!mineOpen());$('count').hidden=!mineOpen()}
@@ -627,13 +643,48 @@ const opts=(el,first,list)=>{el.replaceChildren(new Option(first,''),...list.map
 function paintPicker(){
  $('picker').hidden=!(staff&&staff.length);$('pickLogin').hidden=!live||!!staff;
  $('codeLabel').textContent=$('picker').hidden?'كود الموظف اللي هتبعتله':'أو اكتب كود الموظف'}
+// several colleagues: ticks survive a change of department or a search
+let many=false,maxMany=0,sure=false;const picks=new Set();
+const mates=n=>n===1?'زميل واحد':n===2?'زميلين':n<11?`${n} زملاء`:`${n} زميل`;
+const shown=()=>{const d=$('dept').value,q=$('find').value.trim().toLowerCase();return staff?staff.filter(p=>(!d||d==='*'||p.dept===d)&&(!q||p.name.toLowerCase().includes(q))):[]};
+function paintGo(){sure=false;$('sendGo').textContent=many&&picks.size?`ابعت لـ ${mates(picks.size)}`:'ابعت على الصفحة'}
+function paintPicks(){
+ const l=shown(),left=l.some(p=>!picks.has(p.id)),all=staff&&l.length===staff.length;
+ $('picked').textContent=picks.size?`اخترت ${mates(picks.size)}`:'لسه ما اخترتش حد';$('pickNone').disabled=!picks.size;
+ $('pickAll').textContent=(all?'اختار كل الموظفين':'اختار كل اللي في القائمة')+` (${l.length})`;$('pickAll').disabled=!left||l.length>maxMany;paintGo()}
+function drawPeople(){
+ const l=shown(),byDept=$('dept').value&&$('dept').value!=='*';
+ $('people').replaceChildren(...l.map(p=>{const li=document.createElement('li'),b=document.createElement('label'),c=document.createElement('input'),t=document.createElement('span');c.type='checkbox';c.checked=picks.has(p.id);
+  t.textContent=p.name;if(!byDept){const m=document.createElement('small');m.textContent=p.dept.split('|')[0].trim();t.append(m)}
+  c.onchange=()=>{c.checked?picks.add(p.id):picks.delete(p.id);say('');paintPicks()};b.append(c,t);li.append(b);return li}));
+ if(!l.length){const li=document.createElement('li');li.className='none';li.textContent='مفيش اسم بالشكل ده.';$('people').append(li)}
+ paintPicks()}
+function setMany(on){many=on&&maxMany>1;$('oneBtn').setAttribute('aria-pressed',String(!many));$('manyBtn').setAttribute('aria-pressed',String(many));
+ $('onePick').hidden=$('byCode').hidden=$('byPhone').hidden=$('waGo').hidden=many;$('manyPick').hidden=!many;say('');many?drawPeople():paintGo()}
+$('oneBtn').onclick=()=>setMany(false);$('manyBtn').onclick=()=>setMany(true);$('find').oninput=drawPeople;
+$('find').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
+$('pickAll').onclick=()=>{shown().forEach(p=>picks.add(p.id));say('');drawPeople()};$('pickNone').onclick=()=>{picks.clear();say('');drawPeople()};
+async function sendMany(){
+ const text=$('text').value.trim(),n=picks.size;say('');
+ if(n<2){say(n?'اختار زميلين على الأقل، أو ارجع لـ "زميل واحد".':'اختار الزملاء من القائمة الأول.');return}
+ if(n>maxMany){say(`أقصى عدد في المرة ${maxMany} زميل.`);return}
+ if(!text){say('اكتب الرسالة الأول.');$('text').focus();return}
+ // a group message cannot be taken back by its sender, so it takes a second press
+ if(!sure){sure=true;$('sendGo').textContent=`تأكيد: ابعت لـ ${mates(n)}`;say('راجع الرسالة، واضغط تاني عشان تتبعت.',true);return}
+ $('sendGo').disabled=true;
+ try{const r=await rpc('send_many',{p_token:me.token,p_to:[...picks],p_body:text,p_wall:$('toWall').checked});
+  if(r.error==='session'||r.error==='must_change'){setMe(null);return askLogin('',()=>{})}
+  if(r.error){paintGo();return say({again:'الرسالة دي اتبعتت لهم من شوية.',limit:`تقدر تبعت جماعي لـ ${maxMany} زميل في الساعة. جرّب عدد أقل أو استنى شوية.`}[r.error]||'الرسالة ما وصلتش. جرّب تاني.')}
+  picks.clear();$('text').value=$('find').value='';$('toWall').checked=false;drawPeople();say(`وصلت رسالتك لـ ${mates(r.n)}`,true)
+ }catch(err){console.warn(err);paintGo();say('مش متأكدين إن الرسالة وصلت. اضغط إرسال تاني، ولو كانت وصلت مش هتتكرر.')}finally{$('sendGo').disabled=false}}
+$('text').addEventListener('input',()=>{if(sure){say('');paintGo()}});$('toWall').addEventListener('change',()=>{if(sure){say('');paintGo()}});
 function fillStaff(){
  const d=$('dept').value,l=staff.filter(p=>!d||d==='*'||p.dept===d);
- opts($('emp'),d?'اختار الموظف':'اختار الإدارة الأول',d?l.map(p=>[p.id,d==='*'?`${p.name} (${p.dept})`:p.name]):[]);$('emp').disabled=!d;showTo()}
+ opts($('emp'),d?'اختار الموظف':'اختار الإدارة الأول',d?l.map(p=>[p.id,d==='*'?`${p.name} (${p.dept})`:p.name]):[]);$('emp').disabled=!d;showTo();if(many)drawPeople()}
 async function loadStaff(){
  if(!live||!me||staff)return paintPicker();
  try{const r=await rpc('directory',{p_token:me.token});if(r.error){setMe(null);return paintPicker()}
-  staff=r.items;const n=new Map();staff.forEach(p=>n.set(p.dept,(n.get(p.dept)||0)+1));
+  staff=r.items;maxMany=r.many||0;$('mode').hidden=!maxMany;picks.clear();const n=new Map();staff.forEach(p=>n.set(p.dept,(n.get(p.dept)||0)+1));
   opts($('dept'),'اختار الإدارة',[...[...n].sort((x,y)=>x[0].localeCompare(y[0],'ar')).map(([d,c])=>[d,`${d} (${c})`]),['*','كل الموظفين']]);fillStaff()
  }catch(e){console.warn(e)}
  paintPicker()}
@@ -654,7 +705,7 @@ async function sendHere(){
   if(r.error)return say({unknown:'الموظف ده لسه مش متسجّل في الرسائل. ابعتله على واتساب.',limit:'بعت رسائل كتير. جرّب تاني بعد ساعة.'}[r.error]||'الرسالة ما وصلتش. جرّب تاني.');
   $('text').value=$('toCode').value=$('phone').value='';$('emp').value='';$('toWall').checked=false;$('toName').textContent='';say(`وصلت رسالتك لـ ${who.name}`,true)
  }catch(err){console.warn(err);say('مش متأكدين إن الرسالة وصلت. راجع الاتصال قبل ما تبعتها تاني.')}finally{$('sendGo').disabled=false}}
-$('sendForm').onsubmit=e=>{e.preventDefault();live?sendHere():$('waGo').click()};
+$('sendForm').onsubmit=e=>{e.preventDefault();live?(many&&me&&staff?sendMany():sendHere()):$('waGo').click()};
 // opens WhatsApp on the sender's own account with the text ready; the sender presses send there
 $('waGo').onclick=()=>{
  say('');const text=$('text').value.trim();if(!text){say('اكتب الرسالة الأول.');$('text').focus();return}
@@ -739,8 +790,8 @@ $('wallBtn').onclick=$('wall1').onclick=openWall;$('inbox1').hidden=$('wall1').h
 let letters=new Map(),queue=[],timers=new Set(),showing=0,run=0,lastId=0;
 const later=(f,ms)=>{const t=setTimeout(()=>{timers.delete(t);f()},ms);timers.add(t);return t};
 const note=t=>{$('inboxNote').textContent=t};
-const many=n=>n===1?'رسالة واحدة':n===2?'رسالتين':n<11?`${n} رسائل`:`${n} رسالة`;
-const mail=chat({box:'inbox',list:'mail',feed:'mailFeed',move:'mailMove',note:'inboxNote',loop:false,foot:m=>new Date(m.t).toLocaleDateString('ar-EG',{day:'numeric',month:'long'}),status:n=>n?`وصلك ${many(n)}`:'لسه مفيش رسائل. أول ما توصلك رسالة هتظهر هنا.'});
+const msgs=n=>n===1?'رسالة واحدة':n===2?'رسالتين':n<11?`${n} رسائل`:`${n} رسالة`;
+const mail=chat({box:'inbox',list:'mail',feed:'mailFeed',move:'mailMove',note:'inboxNote',loop:false,foot:m=>new Date(m.t).toLocaleDateString('ar-EG',{day:'numeric',month:'long'}),status:n=>n?`وصلك ${msgs(n)}`:'لسه مفيش رسائل. أول ما توصلك رسالة هتظهر هنا.'});
 function showInbox(){if($('inbox').open)return;$('inbox').showModal();$('mailFeed').focus({preventScroll:true});if(!mail.empty)mail.open()}
 $('inbox').onclose=()=>mail.stop();
 function closeInbox(){run++;timers.forEach(clearTimeout);timers.clear();letters=new Map();queue=[];showing=0;lastId=0;$('toasts').replaceChildren();mail.reset();drawList();paintMe()}
